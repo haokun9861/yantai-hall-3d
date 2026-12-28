@@ -1,0 +1,1857 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive"/>
+    <meta name="referrer" content="no-referrer"/>
+    <meta name="description" content="一层招聘大厅三维漫游与屏幕布置方案，招聘内容为模拟展示。"/>
+    <link rel="icon" href="media/seal.png"/>
+    <link rel="preload" href="media/classic.webp" as="image"/>
+    <title>烟台市人力资源市场 · 一层招聘大厅</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #e3e7e7;
+  color: var(--ink);
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+}
+button,
+b,
+[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+button {
+  cursor: pointer;
+  font-weight: 550;
+  white-space: nowrap;
+  padding: 0;
+  height: 38px;
+  min-width: 36px;
+  border-radius: var(--corner);
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+button:hover {
+  background: var(--hover);
+}
+button.on,
+.on:hover,
+#seek button {
+  color: var(--on);
+  background: var(--solid);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+}
+svg {
+  flex-shrink: 0;
+}
+body {
+  user-select: none;
+}
+#scene,
+#scene canvas,
+#loading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#scene {
+  cursor: grab;
+}
+#scene:active {
+  cursor: grabbing;
+}
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+header,
+nav,
+#tools,
+#bottom,
+#ref,
+#map,
+#note {
+  position: absolute;
+}
+header {
+  top: 22px;
+  left: 22px;
+  padding: 9px 15px 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+h1 {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 0 0 3px;
+  letter-spacing: 0.5px;
+}
+small {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.55px;
+}
+#tools {
+  right: 22px;
+  bottom: 24px;
+  padding: 3px;
+  display: grid;
+}
+#tools button {
+  height: 44px;
+  width: 46px;
+}
+#aerial {
+  flex-direction: column;
+  font-size: 11px;
+  gap: 1px;
+  height: 50px !important;
+}
+#tools button:not(:last-child):not(.on) {
+  border-bottom: 1px solid var(--line);
+}
+#bottom {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(730px, calc(100% - 530px));
+  text-align: center;
+}
+#hint,
+#note {
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  display: inline-block;
+  padding: 7px 14px;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+  margin-bottom: 12px;
+  line-height: 18px;
+}
+#note {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 90px;
+  z-index: 3;
+  max-width: 85vw;
+  width: max-content;
+}
+#route {
+  display: flex;
+  padding: 5px;
+  gap: 4px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+#route button {
+  position: relative;
+  flex: 1;
+  min-width: 70px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 0;
+  font-size: 12px;
+}
+#route img {
+  width: 100%;
+  height: calc(100% - 25px);
+  object-fit: cover;
+  transition: filter 0.2s;
+}
+#route button span {
+  width: 100%;
+  display: block;
+  line-height: 25px;
+}
+#route button:hover img {
+  filter: brightness(1.18);
+}
+#route button.on span {
+  background: var(--solid);
+  color: var(--on);
+}
+#map {
+  bottom: 24px;
+  left: 22px;
+  width: 222px;
+  padding: 8px 12px;
+}
+#expand {
+  justify-content: space-between;
+  width: 100%;
+  height: 32px;
+  font-size: 13px;
+}
+#expand span {
+  color: var(--muted);
+}
+#expand b svg {
+  color: var(--solid);
+}
+#plan {
+  display: block;
+  width: 100%;
+  margin: 3px 0 7px;
+  cursor: crosshair;
+}
+#map.fold {
+  width: 135px;
+}
+#map.fold canvas,
+#map.fold form {
+  display: none;
+}
+#map.fold span {
+  transform: rotate(180deg);
+}
+#seek {
+  display: flex;
+  gap: 6px;
+}
+#seek input {
+  background: var(--soft);
+  border-radius: var(--corner);
+  padding: 0 10px;
+  flex: 1;
+  width: 50px;
+  font-size: 13px;
+  user-select: text;
+}
+#seek button {
+  font-size: 13px;
+  padding: 0 12px;
+  height: 33px;
+}
+#ref {
+  right: 94px;
+  top: 86px;
+  padding: 7px 12px;
+  width: min(336px, 37vh, 42vw);
+  z-index: 5;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#still {
+  width: 100%;
+  display: block;
+  border-radius: var(--corner);
+}
+#clock {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#loading {
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  font-size: 16px;
+  z-index: 10;
+}
+#stick {
+  display: none;
+}
+*[hidden] {
+  display: none !important;
+}
+@media (max-width: 1190px) {
+  #bottom {
+    width: calc(100% - 377px);
+    left: calc(50% + 77px);
+  }
+  #route button {
+    min-width: 70px;
+  }
+}
+@media (max-width: 880px), (max-height: 540px) {
+  header {
+    top: 12px;
+    left: 12px;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  h1 {
+    font-size: 14px;
+  }
+  small {
+    font-size: 10px;
+  }
+  #tools {
+    bottom: 113px;
+    right: 12px;
+    padding: 3px;
+  }
+  #tools button {
+    width: 37px;
+    height: 36px;
+  }
+  #bottom {
+    width: calc(100% - 24px);
+    left: 50%;
+    bottom: 12px;
+  }
+  #route button {
+    height: 59px;
+  }
+  #hint {
+    font-size: 11px;
+    padding: 5px 10px;
+    margin-bottom: 8px;
+  }
+  #map {
+    bottom: auto;
+    top: 77px;
+    left: 12px;
+    z-index: 4;
+  }
+  #map.fold {
+    padding: 4px 10px;
+    width: 122px;
+  }
+  #ref {
+    top: 80px;
+    right: 68px;
+    width: min(280px, 35vh, 53vw);
+  }
+}
+@media (max-width: 665px) {
+  #map {
+    top: 130px;
+  }
+  #ref {
+    top: 130px;
+    right: 12px;
+    width: min(272px, 32vh, 73vw);
+  }
+  #note {
+    top: 184px;
+  }
+  #hint {
+    font-size: 11px;
+  }
+  #route {
+    padding: 6px;
+  }
+  #route button {
+    min-width: 74px;
+  }
+  #tools {
+    bottom: 130px;
+  }
+}
+@media (pointer: coarse) {
+  #stick {
+    position: absolute;
+    bottom: 145px;
+    left: 24px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #162a3040;
+    border: 2px solid #ffffff7a;
+    touch-action: none;
+  }
+  #stick i {
+    background: white;
+    box-shadow: 0 2px 8px #0002;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+}
+@media (max-height: 540px) {
+  #route button {
+    height: 44px;
+  }
+  #hint {
+    display: none;
+  }
+  #stick {
+    bottom: 93px;
+    width: 78px;
+    height: 78px;
+  }
+  #map {
+    max-height: calc(100% - 95px);
+    overflow: auto;
+  }
+  #tools {
+    bottom: 92px;
+    display: flex;
+  }
+  #tools button {
+    height: 38px !important;
+  }
+  #ref {
+    right: 18px;
+    top: 60px;
+    width: calc((100vh - 165px) * 0.55);
+  }
+  #ref .row {
+    font-size: 11px;
+  }
+  #ref button {
+    height: 26px;
+    min-width: 20px;
+  }
+  #clock {
+    font-size: 10px;
+  }
+}
+#togglePins {
+  position: absolute;
+  right: 22px;
+  bottom: 233px;
+  font-size: 13px;
+  padding: 0 13px;
+}
+#pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#pins button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 5px;
+  min-width: 0;
+  width: 20px;
+  height: 18px;
+  line-height: 1;
+  font:
+    bold 11px -apple-system,
+    sans-serif;
+  pointer-events: auto;
+  color: var(--on);
+  background: var(--solid);
+  box-shadow: 0 0 0 1px #fffd;
+}
+#pins button:hover {
+  background: var(--accent);
+  z-index: 1;
+  transform: translate(-50%, -50%) scale(1.35);
+}
+@media (max-width: 880px), (max-height: 720px) {
+  #pins button {
+    width: 15px;
+    height: 14px;
+    font-size: 9px;
+  }
+  #togglePins {
+    bottom: 298px;
+    right: 13px;
+  }
+}
+@media (max-width: 570px) {
+  #pins button {
+    width: 12px;
+    height: 12px;
+    font-size: 8px;
+    border-radius: 3px;
+  }
+  #togglePins {
+    top: 130px;
+    right: 12px;
+    bottom: auto;
+  }
+}
+@media (max-height: 540px) {
+  #togglePins {
+    bottom: auto;
+    top: 65px;
+    right: 12px;
+  }
+}
+@media (max-width: 880px) {
+  #hint {
+    max-width: 100%;
+  }
+  #map:not(.fold) {
+    z-index: 7;
+  }
+  #ref:not([hidden]) {
+    z-index: 5;
+  }
+}
+@media (pointer: coarse) {
+  #stick {
+    z-index: 2;
+  }
+  #map:not(.fold) {
+    z-index: 7;
+  }
+}
+#options {
+  position: absolute;
+  top: 96px;
+  left: 22px;
+  z-index: 4;
+  font-size: 13px;
+}
+#switchbar {
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  width: 326px;
+}
+#switchbar button {
+  height: 36px;
+  flex: auto;
+  gap: 5px;
+}
+#screensBtn span {
+  display: flex;
+}
+#screensBtn span svg {
+  width: 14px;
+}
+#screensBtn[aria-expanded="true"] span {
+  transform: rotate(180deg);
+}
+#devices,
+#moveDevices {
+  color: var(--action);
+}
+#moveDevices svg {
+  width: 16px;
+}
+#note:has(button) {
+  padding: 3px 4px 3px 14px;
+  top: 92px;
+  z-index: 5;
+}
+#note button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--corner);
+  background: var(--hover);
+  color: var(--action);
+  margin-left: 10px;
+}
+#devices[aria-pressed="false"],
+#moveDevices[aria-pressed="true"] {
+  background: var(--hover);
+}
+#screenMenu {
+  margin-top: 7px;
+  width: 268px;
+  padding: 10px 14px 14px;
+  max-height: calc(100dvh - 178px);
+  overflow: auto;
+}
+#screenMenu strong {
+  font-size: 15px;
+}
+#screenMenu button {
+  height: 32px;
+  font-size: 12px;
+}
+#allScreens {
+  color: var(--action);
+  padding: 0 6px;
+}
+.option {
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+  padding-top: 6px;
+}
+.option b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 33px;
+}
+#screenMenu [role="switch"] {
+  width: 34px;
+  min-width: 34px;
+  border-radius: 30px;
+  height: 20px;
+  background: #9faeb0;
+  justify-content: flex-start;
+  padding: 3px;
+}
+[role="switch"]:after {
+  content: "";
+  display: block;
+  background: white;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #163b4452;
+}
+#screenMenu [role="switch"][aria-checked="true"] {
+  background: var(--solid);
+}
+[role="switch"][aria-checked="true"]:after {
+  transform: translateX(14px);
+}
+.angles {
+  display: flex;
+  gap: 5px;
+  margin: 4px 0 0;
+}
+.angles button {
+  flex: 1 0 auto;
+  border-radius: var(--corner);
+}
+.angles button:not(.on) {
+  background: var(--soft);
+  color: var(--ink);
+}
+.angles button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+@media (max-width: 880px), (max-height: 540px) {
+  #options {
+    top: 80px;
+    left: auto;
+    right: 12px;
+  }
+  #switchbar {
+    width: min(306px, calc(100vw - 154px));
+    margin-left: auto;
+  }
+  #switchbar button {
+    height: 32px;
+    font-size: 12px;
+  }
+  #screenMenu {
+    max-height: calc(100dvh - 139px);
+  }
+  #ref {
+    top: 130px;
+  }
+  #togglePins {
+    top: auto;
+    bottom: 292px;
+    right: 12px;
+  }
+}
+@media (max-width: 665px) {
+  #options {
+    top: 130px;
+  }
+  #screenMenu {
+    max-height: calc(100dvh - 190px);
+  }
+  #ref {
+    top: 180px;
+  }
+}
+@media (max-width: 439px) {
+  #screensBtn > svg,
+  #moveDevices svg {
+    display: none;
+  }
+  #switchbar button {
+    gap: 1px;
+  }
+}
+@media (max-width: 359px) {
+  #switchbar button {
+    font-size: 10px;
+  }
+  #screensBtn span {
+    display: none;
+  }
+}
+@media (min-width: 881px) and (max-width: 1160px) {
+  #note:has(button) {
+    top: 80px;
+    left: 55%;
+  }
+}
+@media (max-width: 880px), (max-height: 540px) {
+  #note:has(button) {
+    top: 130px;
+  }
+}
+@media (max-width: 665px) {
+  #note:has(button) {
+    top: 181px;
+  }
+}
+@media (max-height: 540px) {
+  #note:has(button) {
+    top: 116px;
+  }
+}
+@media (max-height: 540px) {
+  #options {
+    top: 70px;
+  }
+  #togglePins {
+    top: 72px;
+    right: 328px;
+    bottom: auto;
+  }
+  #screenMenu {
+    max-height: calc(100dvh - 123px);
+  }
+  #ref {
+    right: 12px;
+    top: 120px;
+    width: min(210px, 30vh);
+  }
+}
+
+@media (max-aspect-ratio: 5/4) {
+  [data-look="columns"],
+  [data-look="opposite"] {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  #options {
+    z-index: 6;
+  }
+}
+
+.corridorModes {
+  display: flex;
+  gap: 3px;
+  background: var(--soft);
+  padding: 3px;
+  border-radius: var(--corner);
+  margin: 3px 0 7px;
+}
+.corridorModes button {
+  flex: 1;
+  font-size: 13px;
+  color: var(--ink);
+  border-radius: var(--corner);
+  padding: 0 10px;
+}
+.corridorModes button[aria-pressed="true"] {
+  background: var(--solid);
+  color: var(--on);
+}
+#corridorBar {
+  display: inline-flex;
+  background: var(--paper);
+  margin: 0 auto 12px;
+  padding: 4px;
+  border-radius: var(--corner);
+}
+#corridorBar button {
+  min-width: 98px;
+  height: 34px;
+}
+#corridorBar:not([hidden]) + #hint {
+  display: none;
+}
+@media (max-width: 880px), (max-height: 540px) {
+  #corridorBar {
+    margin-bottom: 6px;
+  }
+  #corridorBar button {
+    min-width: 76px;
+    height: 29px;
+    font-size: 12px;
+  }
+}
+/* 工具条与主题。屏幕画面沿用同一套色板，场景材质不做全局滤色。 */
+:root {
+  --paper: #fff;
+  --ink: #142b46;
+  --accent: #115db2;
+  --solid: var(--accent);
+  --on: white;
+  --action: var(--solid);
+  --radius: 6px;
+  --corner: 3px;
+  --line: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --border: color-mix(in srgb, var(--ink) 23%, var(--paper));
+  --soft: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --hover: color-mix(in srgb, var(--action) 14%, var(--paper));
+  --muted: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  --shadow: 0 2px 6px #14233820;
+}
+body.immersive > :not(#scene) {
+  display: none !important;
+}
+body.immersive #scene {
+  cursor: default;
+  -webkit-touch-callout: none;
+}
+body.immersive #scene:active {
+  cursor: grabbing;
+}
+#seal {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+header small {
+  display: block;
+}
+nav,
+#utilities {
+  display: flex;
+  position: absolute;
+  top: 22px;
+  gap: 2px;
+  padding: 4px;
+  align-items: center;
+}
+nav {
+  right: 79px;
+}
+#utilities {
+  right: 22px;
+}
+nav button {
+  padding: 0 13px;
+  font-size: 13px;
+  gap: 6px;
+}
+#utilities button {
+  width: 38px;
+}
+.seg {
+  display: flex;
+  gap: 2px;
+}
+.seg:after {
+  content: "";
+  width: 1px;
+  height: 19px;
+  align-self: center;
+  background: var(--line);
+  margin: 0 3px;
+}
+
+#themeBtn[aria-expanded="true"] {
+  background: var(--hover);
+}
+#themeMenu {
+  position: absolute;
+  top: 77px;
+  right: 79px;
+  z-index: 9;
+  width: min(322px, calc(100vw - 24px));
+  padding: 6px;
+  max-height: calc(100dvh - 92px);
+  overflow: auto;
+}
+#themeMenu > .row {
+  padding: 0 1px 3px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+#themeMenu [data-choice] {
+  width: 100%;
+  height: 48px;
+  display: grid;
+  text-align: left;
+  grid-template-columns: 32px 1fr 1fr 48px 16px;
+  gap: 7px;
+  padding: 0 10px;
+}
+#themeMenu [data-choice] img {
+  width: 31px;
+  height: 31px;
+  border-radius: 100%;
+}
+#themeMenu [data-choice] small {
+  font-size: 12px;
+  font-weight: 450;
+}
+#themeMenu [data-choice] > i {
+  display: flex;
+  overflow: hidden;
+  height: 17px;
+  outline: 1px solid #8885;
+}
+#themeMenu i i {
+  flex: 1;
+}
+#themeMenu [aria-pressed="true"] {
+  background: var(--hover);
+}
+#themeMenu [aria-pressed="true"]:after {
+  content: "";
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  width: 5px;
+  height: 11px;
+  transform: rotate(45deg);
+  margin: -4px auto 0;
+}
+#themeMenu button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+#screenMenu {
+  z-index: 3;
+  position: relative;
+}
+#map {
+  padding: 6px 10px 10px;
+}
+#hint,
+#note {
+  border-radius: var(--corner);
+  font-size: 12px;
+  padding: 5px 12px;
+}
+#hint {
+  background: color-mix(in srgb, var(--ink) 90%, transparent);
+  margin-bottom: 8px;
+}
+#seek input::placeholder {
+  color: var(--muted);
+}
+#switchbar button {
+  font-size: 12.5px;
+}
+#moveDevices[aria-pressed="true"],
+#devices[aria-pressed="false"] {
+  box-shadow: inset 0 -2px var(--action);
+}
+#screenMenu [role="switch"] {
+  border-radius: max(2px, var(--radius));
+}
+[role="switch"]:after {
+  border-radius: max(1px, var(--corner));
+}
+#pins button:hover {
+  color: var(--ink);
+}
+.angles button:not(.on):hover {
+  background: var(--hover);
+}
+/* A 细线版头及红色底线 */
+[data-theme="console-light"] {
+  --radius: 0px;
+  --corner: 0px;
+  --border: var(--line);
+}
+[data-theme="console-light"] header {
+  border-left: 4px solid var(--accent);
+}
+[data-theme="console-light"] :is(nav, #switchbar, #tools) button.on,
+[data-theme="console-light"] #route button.on span {
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+[data-theme="console-light"] #route {
+  gap: 9px;
+  padding: 7px 9px 4px;
+}
+[data-theme="console-light"] #route button:not(.on) img {
+  filter: grayscale(0.82);
+}
+/* B 柔和雾绿、底片式导航 */
+[data-theme="cockpit-light"] {
+  --radius: 13px;
+  --corner: 9px;
+  --border: #91a599;
+  --on: #f5fff3;
+}
+[data-theme="cockpit-light"] .seg {
+  background: #cbdacf;
+  border-radius: var(--corner);
+}
+[data-theme="cockpit-light"] #route {
+  gap: 6px;
+  padding: 7px;
+}
+[data-theme="cockpit-light"] #route button img {
+  height: 100%;
+}
+[data-theme="cockpit-light"] #route button span {
+  position: absolute;
+  bottom: 0;
+  background: linear-gradient(transparent, #061c0be8);
+  line-height: 30px;
+  color: white;
+  padding-top: 11px;
+}
+[data-theme="cockpit-light"] #route button.on {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+[data-theme="cockpit-light"] #route button.on span {
+  background: var(--accent);
+  padding: 0;
+  line-height: 24px;
+}
+[data-theme="cockpit-light"] #screenMenu [role="switch"] {
+  border-radius: 20px;
+}
+/* C 深蓝功能带，编号标记 */
+[data-theme="mission-light"] {
+  --radius: 2px;
+  --corner: 1px;
+  --solid: var(--shade);
+  --border: #8191a6;
+}
+[data-theme="mission-light"] header {
+  border-top: 3px solid var(--shade);
+}
+[data-theme="mission-light"] :is(nav, #switchbar, #tools) .on {
+  box-shadow: inset 3px 0 var(--accent);
+}
+:is([data-theme="mission-light"], [data-theme="poster-ink"]) #route {
+  counter-reset: location;
+}
+:is([data-theme="mission-light"], [data-theme="poster-ink"])
+  #route
+  button:before {
+  counter-increment: location;
+  content: "0" counter(location);
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--solid);
+  color: var(--on);
+  padding: 2px 4px;
+  font:
+    600 10px Menlo,
+    monospace;
+}
+[data-theme="mission-light"] #route button.on:before {
+  background: var(--accent);
+}
+/* D–F 印刷主题 */
+[data-theme^="poster-"] {
+  --radius: 0px;
+  --corner: 0px;
+  --solid: var(--ink);
+  --on: var(--paper);
+  --border: var(--ink);
+  --shadow: 2px 2px 0 var(--ink);
+}
+[data-theme^="poster-"] button {
+  font-weight: 700;
+}
+[data-theme^="poster-"] #route {
+  gap: 1px;
+  padding: 0;
+  background: var(--ink);
+}
+[data-theme^="poster-"] #route button {
+  background: var(--paper);
+}
+[data-theme^="poster-"] #route button.on span {
+  background: var(--ink);
+  color: var(--paper);
+}
+[data-theme="poster-paper"] body {
+  font-family: "Songti SC", STSong, SimSun, serif;
+}
+[data-theme="poster-paper"] header:after {
+  content: "";
+  width: 7px;
+  height: 35px;
+  background: var(--accent);
+}
+[data-theme="poster-paper"] .on,
+[data-theme="poster-paper"] #route button.on span,
+[data-theme="poster-paper"] #seek button {
+  background: var(--accent);
+  color: var(--ink);
+}
+[data-theme="poster-paper"] #route img {
+  filter: sepia(0.67) contrast(0.86);
+}
+[data-theme="poster-paper"] #route button:is(.on, :hover) img {
+  filter: none;
+}
+[data-theme="poster-ink"] {
+  --border: #64615d;
+  --solid: var(--accent);
+  --on: #0e0e10;
+  --action: var(--ink);
+  --shadow: none;
+}
+[data-theme="poster-ink"] :is(nav, #switchbar, #utilities, #tools) {
+  gap: 1px;
+  padding: 1px;
+  background: #514f4c;
+}
+[data-theme="poster-ink"]
+  :is(nav, #switchbar, #utilities, #tools)
+  button:not(.on) {
+  background: var(--paper);
+}
+[data-theme="poster-ink"]
+  :is(nav, #switchbar, #utilities, #tools)
+  button:not(.on):hover {
+  background: #3c3b39;
+}
+[data-theme="poster-ink"] #route {
+  background: #514f4c;
+}
+[data-theme="poster-ink"] #route button.on span {
+  color: var(--paper);
+  background: var(--accent);
+}
+[data-theme="poster-ink"] #hint {
+  background: var(--paper);
+  color: var(--ink);
+  border-left: 3px solid var(--accent);
+}
+[data-theme="poster-vermilion"] {
+  --shadow: 3px 3px 0 #141418;
+  --muted: var(--ink);
+  --hover: #ff876b;
+}
+[data-theme="poster-vermilion"] :is(nav, #switchbar, #utilities, #tools) {
+  padding: 2px;
+  gap: 0;
+}
+[data-theme="poster-vermilion"]
+  :is(nav, #switchbar, #utilities, #tools)
+  button.on,
+[data-theme="poster-vermilion"] #route button.on span {
+  color: var(--accent);
+  background: var(--ink);
+}
+[data-theme="poster-vermilion"] #route button:not(.on) img {
+  filter: grayscale(1) contrast(1.2);
+}
+[data-theme="poster-vermilion"] #route button:hover img {
+  filter: none;
+}
+[data-theme="poster-vermilion"] #hint {
+  color: var(--accent);
+}
+[data-theme="poster-vermilion"] #screenMenu [role="switch"]:after {
+  background: var(--accent);
+}
+[data-theme^="poster-"] #seek input {
+  background: var(--accent);
+  color: var(--ink);
+}
+[data-theme="poster-ink"] #seek input {
+  background: #302f34;
+  color: var(--ink);
+}
+[data-theme="poster-paper"] #seek input {
+  background: #e4ddd0;
+}
+@media (max-width: 1190px) {
+  #route button {
+    min-width: 64px;
+  }
+}
+@media (max-width: 1000px) {
+  nav button {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  nav button svg {
+    width: 16px;
+  }
+}
+@media (max-width: 880px), (max-height: 540px) {
+  #seal {
+    width: 32px;
+    height: 32px;
+  }
+  nav,
+  #utilities {
+    top: 12px;
+    padding: 3px;
+  }
+  #utilities {
+    right: 12px;
+  }
+  nav {
+    right: 61px;
+  }
+  nav button,
+  #utilities button {
+    height: 34px;
+  }
+  #utilities button {
+    width: 34px;
+  }
+  #themeMenu {
+    top: 61px;
+    right: 61px;
+    max-height: calc(100dvh - 73px);
+  }
+  #map.fold {
+    width: 114px;
+    padding: 4px 6px;
+  }
+  #map.fold #expand {
+    gap: 1px;
+  }
+  #map.fold #expand span svg {
+    width: 13px;
+  }
+  #options {
+    top: 77px;
+  }
+  #switchbar {
+    width: min(306px, calc(100vw - 146px));
+  }
+  #switchbar button {
+    font-size: 12px;
+  }
+  #screenMenu {
+    margin-left: auto;
+  }
+  #route button {
+    min-width: 67px;
+  }
+}
+@media (max-width: 815px) {
+  #compare span {
+    display: none;
+  }
+  nav button {
+    padding: 0 6px;
+    gap: 3px;
+  }
+}
+@media (max-width: 740px) {
+  nav {
+    top: 74px;
+    left: 12px;
+    right: 12px;
+    justify-content: space-between;
+  }
+  nav button {
+    flex: 1;
+    min-width: 28px;
+  }
+  #compare span {
+    display: inline;
+  }
+  #utilities {
+    top: 16px;
+  }
+  #map,
+  #options {
+    top: 124px;
+  }
+  #themeMenu {
+    top: 121px;
+    right: 12px;
+    max-height: calc(100dvh - 132px);
+  }
+  #ref {
+    top: 175px;
+  }
+  #screenMenu {
+    max-height: calc(100dvh - 184px);
+  }
+  #note,
+  #note:has(button) {
+    top: 176px;
+  }
+  #map.fold {
+    width: 109px;
+    padding: 4px 5px;
+  }
+  #switchbar {
+    width: min(306px, calc(100vw - 139px));
+  }
+  #togglePins {
+    top: 173px;
+    bottom: auto;
+    right: 12px;
+  }
+}
+@media (max-width: 448px) {
+  #compare span {
+    display: none;
+  }
+  #compare {
+    flex: 0 1 36px;
+  }
+  #switchbar button {
+    font-size: 11px;
+    gap: 2px;
+  }
+  #hint {
+    font-size: 11px;
+  }
+  #map.fold {
+    width: 98px;
+    padding: 4px 5px;
+  }
+  #map.fold #expand b svg {
+    width: 15px;
+  }
+  #map.fold #expand {
+    font-size: 12px;
+  }
+  #expand b {
+    gap: 3px;
+  }
+  #switchbar {
+    width: calc(100vw - 128px);
+  }
+  #note:has(button) {
+    font-size: 11px;
+    padding-left: 7px;
+  }
+  #note button {
+    font-size: 11px;
+    padding: 0 6px;
+    margin-left: 3px;
+  }
+  #themeMenu [data-choice] {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 364px) {
+  header {
+    padding: 8px 7px;
+  }
+  header h1 {
+    font-size: 13px;
+  }
+  header small {
+    font-size: 9px;
+  }
+  nav button {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  #hideUI svg,
+  #themeBtn svg {
+    display: none;
+  }
+  #switchbar button {
+    font-size: 10px;
+  }
+  #map.fold {
+    width: 83px;
+    padding: 4px;
+  }
+  #map.fold #expand b svg {
+    display: none;
+  }
+  #switchbar {
+    width: calc(100vw - 112px);
+  }
+  #note:has(button) {
+    max-width: 98vw;
+  }
+}
+@media (max-height: 540px) and (min-width: 741px) {
+  #map,
+  #options {
+    top: 73px;
+  }
+  #togglePins {
+    right: 330px;
+  }
+  #screenMenu {
+    max-height: calc(100dvh - 131px);
+  }
+}
+@media (max-height: 540px) and (max-width: 740px) {
+  #tools {
+    bottom: 80px;
+  }
+  #stick {
+    bottom: 76px;
+  }
+  #map {
+    max-height: calc(100dvh - 134px);
+  }
+  #togglePins {
+    left: 130px;
+    right: auto;
+  }
+}
+
+@media (min-width: 881px) and (max-width: 960px) {
+  #route button {
+    min-width: 54px;
+  }
+  #route {
+    gap: 3px;
+  }
+}
+@media (min-width: 640px) and (max-width: 740px) and (max-height: 540px) {
+  header small {
+    display: none;
+  }
+  #seal {
+    width: 27px;
+    height: 27px;
+  }
+  header {
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  header h1 {
+    font-size: 13px;
+    margin: 0;
+  }
+  nav {
+    left: auto;
+    right: 61px;
+    top: 12px;
+  }
+  nav button {
+    flex: auto;
+    padding: 0 6px;
+  }
+  #utilities {
+    top: 12px;
+  }
+  #map,
+  #options {
+    top: 65px;
+  }
+  #themeMenu {
+    top: 60px;
+    max-height: calc(100dvh - 71px);
+  }
+  #screenMenu {
+    max-height: calc(100dvh - 119px);
+  }
+  #togglePins {
+    left: 133px;
+    top: 66px;
+  }
+}
+@media (max-height: 540px) {
+  #themeMenu [data-choice] {
+    height: 39px;
+  }
+  #themeMenu > .row {
+    padding-bottom: 0;
+  }
+  #themeMenu > .row button {
+    height: 28px;
+  }
+}
+/* 大厅配色与主题分组 */
+.skinGroup {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  margin: 5px 0 1px;
+  padding: 7px 11px;
+  background: var(--soft);
+}
+.skinGroup small {
+  font-size: 11px;
+  font-weight: 450;
+}
+#themeMenu [data-choice] {
+  height: 42px;
+}
+[data-theme="coast"] {
+  --solid: #103a61;
+  --border: #8b9da8;
+  --corner: 1px;
+  --radius: 2px;
+}
+[data-theme="coast"] header {
+  border-bottom: 3px solid #b99555;
+}
+[data-theme="coast"] :is(nav, #switchbar, #tools) button.on,
+[data-theme="coast"] #route button.on span {
+  box-shadow: inset 0 -3px #deb76c;
+}
+[data-theme="coast"] #route {
+  padding: 4px;
+  gap: 3px;
+  background: #112f50;
+  color: white;
+}
+[data-theme="coast"] #route button.on span {
+  background: #f4cf8b;
+  color: #092e51;
+}
+[data-theme="coast"] #route button:hover {
+  background: #19527e;
+}
+[data-theme="timber"] {
+  --solid: #754227;
+  --radius: 4px;
+  --corner: 2px;
+  --border: #b69c7a;
+  --shadow: 0 2px 4px #57381f26;
+}
+[data-theme="timber"] h1,
+[data-theme="timber"] #route span {
+  font-family: "Songti SC", serif;
+  font-weight: 800;
+}
+[data-theme="timber"] header {
+  border-right: 6px double #a66d3c;
+}
+[data-theme="timber"] #route {
+  gap: 7px;
+  border-top: 3px solid #af865b;
+}
+[data-theme="timber"] #route button:not(.on) img {
+  filter: sepia(0.37);
+}
+[data-theme="timber"] :is(nav, #switchbar) button.on {
+  background: #f5ddbc;
+  color: #633519;
+  box-shadow: inset 0 -2px #814922;
+}
+[data-theme="jade"] {
+  --corner: 12px;
+  --radius: 16px;
+  --solid: #105452;
+  --border: #91bbae;
+  --shadow: 0 3px 8px #083e3a23;
+}
+[data-theme="jade"] #route {
+  gap: 6px;
+  padding: 7px;
+}
+[data-theme="jade"] #route img {
+  height: 100%;
+}
+[data-theme="jade"] #route button span {
+  position: absolute;
+  bottom: 0;
+  color: white;
+  line-height: 29px;
+  padding-top: 7px;
+  background: linear-gradient(transparent, #0d3635ed);
+}
+[data-theme="jade"] #route button.on {
+  box-shadow: 0 0 0 3px #14645f;
+}
+[data-theme="jade"] #route button.on span {
+  padding: 0;
+  background: #105452;
+}
+[data-theme="jade"] #tools {
+  border-radius: 24px;
+}
+[data-theme="jade"] #tools button {
+  border-radius: 22px;
+}
+[data-theme="dusk"] {
+  --solid: #ffbb93;
+  --action: var(--accent);
+  --on: #28233a;
+  --radius: 6px;
+  --corner: 3px;
+  --border: #847284;
+  --shadow: 0 3px 9px #17152831;
+}
+[data-theme="dusk"] header {
+  border-left: 4px solid #ed976e;
+}
+[data-theme="dusk"] #hint {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme="dusk"] #route button.on span {
+  color: #28233a;
+  background: var(--accent);
+}
+[data-theme="dusk"] #route button:not(.on) img {
+  filter: saturate(0.65) brightness(0.88);
+}
+
+#loading:not([hidden]){display:flex;justify-content:center;align-items:center;flex-direction:column;gap:12px;background:#f7fafc;color:#142b46;text-align:center;padding:24px}
+#loading strong{font-size:20px}#loading span{font-size:14px;color:#496984}
+#loading button{background:#115db2;color:white;padding:8px 16px;}
+
+    </style>
+  </head>
+  <body>
+    <main id="scene" aria-label="招聘大厅三维场景"></main>
+    <header class="panel">
+      <img id="seal" src="media/seal.png" alt="烟台市人力资源和社会保障局" />
+      <div>
+        <h1>烟台市人力资源市场</h1>
+        <small>一层招聘大厅　·　屏幕布置方案</small>
+      </div>
+    </header>
+    <nav class="panel" aria-label="场景控制">
+      <button
+        id="themeBtn"
+        data-icon="palette"
+        aria-controls="themeMenu"
+        aria-expanded="false"
+      >
+        主题
+      </button>
+      <button
+        id="hideUI"
+        data-icon="hide"
+        title="隐藏界面，按 Esc 或长按画面恢复"
+        aria-label="隐藏界面，按 Esc 或长按画面恢复"
+      >
+        隐藏界面
+      </button>
+    </nav>
+    <div id="utilities" class="panel">
+      <button
+        id="full"
+        data-icon="full"
+        title="全屏"
+        aria-label="全屏"
+      ></button>
+    </div>
+    <svg
+      width="0"
+      height="0"
+      aria-hidden="true"
+      style="position: absolute; pointer-events: none"
+    >
+      <defs id="sealFilters"></defs>
+    </svg>
+    <section id="themeMenu" class="panel" hidden aria-label="选择主题">
+      <div class="row">
+        <strong>界面与屏幕主题</strong
+        ><button
+          data-icon="close"
+          id="closeThemes"
+          aria-label="关闭主题"
+        ></button>
+      </div>
+    </section>
+    <section id="options" aria-label="屏幕布置">
+      <div class="panel" id="switchbar">
+        <button
+          class="on"
+          id="screensBtn"
+          aria-expanded="false"
+          aria-controls="screenMenu"
+          data-icon="screen"
+        >
+          屏幕方案<span data-icon="arrow"></span>
+        </button>
+        <button
+          id="devices"
+          aria-pressed="true"
+          title="切换左一柱前广告机和中间两台自助机"
+        >
+          <span>隐藏柱前设备</span>
+        </button>
+        <button
+          id="moveDevices"
+          aria-pressed="false"
+          data-icon="move"
+          title="将广告机和六台自助机移至旋转门一侧的对应立柱"
+        >
+          <span>移至对面</span>
+        </button>
+      </div>
+      <div id="screenMenu" class="panel" hidden>
+        <div class="row">
+          <strong>屏幕布置</strong
+          ><button id="allScreens">隐藏全部新增屏</button>
+        </div>
+        <div class="option">
+          <div class="row">
+            <b>01　中庭大屏</b
+            ><button
+              role="switch"
+              aria-label="中庭大屏"
+              aria-checked="true"
+              data-group="atria"
+            ></button>
+          </div>
+          <div class="angles">
+            <button data-look="escalator">扶梯上方</button
+            ><button data-look="waiting">候等区上方</button>
+          </div>
+        </div>
+        <div class="option">
+          <div class="row">
+            <b>02　南侧廊广告屏</b
+            ><button
+              role="switch"
+              aria-label="南侧廊广告屏"
+              aria-checked="true"
+              data-group="walls"
+            ></button>
+          </div>
+          <div class="corridorModes" role="group" aria-label="南侧廊显示方式">
+            <button data-corridor="tv" aria-pressed="true">广告电视</button>
+            <button data-corridor="led" aria-pressed="false">无缝 LED</button>
+          </div>
+          <div class="angles">
+            <button data-look="end">端墙</button
+            ><button data-look="wrap">转角</button
+            ><button data-look="hall">长墙</button
+            ><button data-look="wrap2">另一组</button>
+          </div>
+        </div>
+        <div class="option">
+          <div class="row">
+            <b>03　入口柱面屏</b
+            ><button
+              role="switch"
+              aria-label="入口柱面屏"
+              aria-checked="true"
+              data-group="pillars"
+            ></button>
+          </div>
+          <div class="angles">
+            <button data-look="columns">全景</button
+            ><button data-look="p1">左一</button
+            ><button data-look="p2">左二</button
+            ><button data-look="p3">右二</button
+            ><button data-look="p4">右一</button>
+          </div>
+        </div>
+        <div class="option">
+          <b>柱前设备</b>
+          <div class="angles">
+            <button data-look="opposite">对面全景</button>
+            <button data-look="ad">广告机</button>
+            <button data-look="k1">自助机组 1</button>
+            <button data-look="k2">自助机组 2</button>
+          </div>
+          <div class="angles">
+            <button data-look="waitKiosk">候等区侧自助机</button>
+            <button data-look="stairKiosk">扶梯侧自助机</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="note" role="status" hidden></div>
+    <div id="pins" hidden></div>
+    <button class="panel" id="togglePins" hidden>显示摊位号</button>
+    <div id="map" class="panel">
+      <button id="expand" title="展开或收起平面图">
+        <b data-icon="map">平面导航</b><span data-icon="arrow"></span></button
+      ><canvas
+        id="plan"
+        width="690"
+        height="552"
+        aria-label="点击通道移动"
+      ></canvas>
+      <form id="seek">
+        <input
+          id="num"
+          type="number"
+          min="1"
+          max="72"
+          required
+          placeholder="摊位号 1–72"
+          inputmode="numeric"
+          aria-label="输入摊位号"
+        /><button>定位</button>
+      </form>
+    </div>
+    <div id="bottom">
+      <div
+        id="corridorBar"
+        class="corridorModes panel"
+        role="group"
+        aria-label="南侧廊方案对比"
+        hidden
+      >
+        <button data-corridor="tv" aria-pressed="true">广告电视</button>
+        <button data-corridor="led" aria-pressed="false">无缝 LED</button>
+      </div>
+      <div id="hint"></div>
+      <div id="route" class="panel"></div>
+    </div>
+    <div id="tools" class="panel">
+      <button id="aerial" data-icon="view" title="全厅俯瞰">俯瞰</button
+      ><button
+        id="plus"
+        data-icon="plus"
+        aria-label="放大"
+        title="放大"
+      ></button
+      ><button
+        id="minus"
+        data-icon="minus"
+        title="缩小"
+        aria-label="缩小"
+      ></button
+      ><button
+        id="home"
+        data-icon="home"
+        title="回到导服台"
+        aria-label="回到导服台"
+      ></button>
+    </div>
+    <div id="stick"><i></i></div>
+    <div id="loading" role="status"><img alt="" src="media/seal.png" width="60" height="60"><strong>烟台市人力资源市场</strong><span>正在加载三维招聘大厅…</span></div>
+    <script>
+      window.boothSkins={"console-light":"media/console-light.webp","cockpit-light":"media/cockpit-light.webp","mission-light":"media/mission-light.webp","poster-paper":"media/poster-paper.webp","poster-ink":"media/poster-ink.webp","poster-vermilion":"media/poster-vermilion.webp"};
+    </script>
+    <script src="scene.js?v=2"></script>
+  </body>
+</html>
+<!--The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
